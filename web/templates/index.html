@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Nouveau scan · WebScan Lab{% endblock %}
+
+{% block flashes %}{% endblock %}
+
+{% block content %}
+{% set errors = get_flashed_messages(category_filter=["error"]) %}
+<div class="layout">
+  <form method="post" action="{{ url_for('scan') }}" class="main" id="scan-form">
+    <h1>Nouveau scan</h1>
+    <p class="lede">Indiquez l’adresse de l’application de test, choisissez les modules à exécuter, puis lancez l’analyse.</p>
+
+    <div class="field {% if errors %}has-error{% endif %}">
+      <label for="url">Adresse de la cible</label>
+      <input type="text" id="url" name="url" value="{{ last_url }}" {% if errors %}aria-invalid="true" autofocus{% endif %}
+             placeholder="http://192.168.56.101/dvwa/" autocomplete="off" spellcheck="false" required>
+      {% if errors %}
+        {% for e in errors %}<p class="field-error" role="alert">{{ e }}</p>{% endfor %}
+      {% else %}
+        <p class="hint">Adresse locale ou privée uniquement. Les sites publics sont refusés.</p>
+      {% endif %}
+    </div>
+
+    <fieldset class="modules">
+      <div class="modules-head">
+        <legend>Modules</legend>
+        <button type="button" class="text-btn" id="toggle-all">Tout sélectionner</button>
+      </div>
+
+      <ul class="module-list">
+        {% for f in filters %}
+          <li>
+            <label class="module">
+              <input type="checkbox" name="filters" value="{{ f.id }}" {% if f.implemented %}checked{% endif %}>
+              <span class="module-body">
+                <span class="module-name">{{ f.label }}</span>
+                <span class="module-desc">{{ f.description }}</span>
+              </span>
+              <span class="state {{ 'state-ready' if f.implemented else 'state-dev' }}">
+                {{ 'Disponible' if f.implemented else 'En développement' }}
+              </span>
+            </label>
+          </li>
+        {% endfor %}
+      </ul>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary" id="submit">Lancer le scan</button>
+      <span class="actions-note" id="selected-count"></span>
+    </div>
+  </form>
+
+  <aside class="side">
+    <section>
+      <h2>Cibles autorisées</h2>
+      <ul class="plain">
+        {% for h in allowed_hosts %}<li><code>{{ h }}</code></li>{% endfor %}
+        <li>Toute adresse IP privée<br><span class="muted">10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Paramètres du scan</h2>
+      <dl class="specs">
+        <dt>Délai d’attente</dt><dd>{{ settings.REQUEST_TIMEOUT }} s</dd>
+        <dt>Pause entre requêtes</dt><dd>{{ settings.REQUEST_DELAY|string|replace('.', ',') }} s</dd>
+        <dt>Pages explorées au plus</dt><dd>{{ settings.MAX_PAGES }}</dd>
+      </dl>
+      <p class="muted small">Modifiables dans <code>config.py</code>.</p>
+    </section>
+  </aside>
+</div>
+
+<script>
+  const boxes = [...document.querySelectorAll('input[name="filters"]')];
+  const toggle = document.getElementById('toggle-all');
+  const count = document.getElementById('selected-count');
+
+  function refresh() {
+    const n = boxes.filter(b => b.checked).length;
+    count.textContent = n === 0 ? 'Aucun module sélectionné'
+                      : n === 1 ? '1 module sélectionné'
+                      : n + ' modules sélectionnés';
+    toggle.textContent = n === boxes.length ? 'Tout désélectionner' : 'Tout sélectionner';
+  }
+
+  toggle.addEventListener('click', () => {
+    const all = boxes.every(b => b.checked);
+    boxes.forEach(b => b.checked = !all);
+    refresh();
+  });
+  boxes.forEach(b => b.addEventListener('change', refresh));
+  refresh();
+
+  document.getElementById('scan-form').addEventListener('submit', () => {
+    const btn = document.getElementById('submit');
+    btn.disabled = true;
+    btn.classList.add('is-busy');
+    btn.textContent = 'Scan en cours';
+  });
+</script>
+{% endblock %}

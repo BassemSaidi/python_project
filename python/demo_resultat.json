@@ -1,0 +1,99 @@
+{
+  "cible": "http://127.0.0.1:8080",
+  "debut": "2026-12-06T16:12:03",
+  "fin": "2026-12-06T16:12:03",
+  "refusee": false,
+  "motif_refus": "",
+  "pages": [
+    {
+      "url": "http://127.0.0.1:8080/",
+      "statut": 200,
+      "titre": "Accueil labo"
+    },
+    {
+      "url": "http://127.0.0.1:8080/about",
+      "statut": 200,
+      "titre": "A propos"
+    },
+    {
+      "url": "http://127.0.0.1:8080/search",
+      "statut": 200,
+      "titre": "Recherche"
+    },
+    {
+      "url": "http://127.0.0.1:8080/user?id=1",
+      "statut": 200,
+      "titre": "Utilisateur"
+    },
+    {
+      "url": "http://127.0.0.1:8080/contact",
+      "statut": 200,
+      "titre": "Contact"
+    }
+  ],
+  "formulaires": [
+    {
+      "page_url": "http://127.0.0.1:8080/search",
+      "action": "http://127.0.0.1:8080/search",
+      "methode": "GET",
+      "champs": [
+        {
+          "nom": "q",
+          "type": "text",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "page_url": "http://127.0.0.1:8080/user?id=1",
+      "action": "http://127.0.0.1:8080/user",
+      "methode": "GET",
+      "champs": [
+        {
+          "nom": "id",
+          "type": "text",
+          "valeur": ""
+        }
+      ]
+    },
+    {
+      "page_url": "http://127.0.0.1:8080/contact",
+      "action": "http://127.0.0.1:8080/contact",
+      "methode": "POST",
+      "champs": [
+        {
+          "nom": "nom",
+          "type": "text",
+          "valeur": ""
+        },
+        {
+          "nom": "message",
+          "type": "textarea",
+          "valeur": ""
+        }
+      ]
+    }
+  ],
+  "constats": [
+    {
+      "module": "SQLi",
+      "url": "http://127.0.0.1:8080/user",
+      "methode": "GET",
+      "parametre": "id",
+      "payload": "1' OR '1'='1  /  1' AND '1'='2",
+      "indice": "Réponses différentes entre condition vraie (290 o) et fausse (213 o)",
+      "gravite": "Moyenne"
+    },
+    {
+      "module": "SQLi",
+      "url": "http://127.0.0.1:8080/search",
+      "methode": "GET",
+      "parametre": "q",
+      "payload": "'",
+      "indice": "Message d'erreur SQL dans la réponse : « You have an error in your SQL syntax »",
+      "gravite": "Élevée"
+    }
+  ],
+  "requetes_envoyees": 12,
+  "erreurs": []
+}

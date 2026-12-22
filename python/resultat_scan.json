@@ -1,0 +1,14 @@
+{
+  "cible": "http://127.0.0.1:8080",
+  "debut": "2026-12-07T13:23:29",
+  "fin": "2026-12-07T13:23:31",
+  "refusee": false,
+  "motif_refus": "",
+  "pages": [],
+  "formulaires": [],
+  "constats": [],
+  "requetes_envoyees": 1,
+  "erreurs": [
+    "GET http://127.0.0.1:8080/ -> ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8080): Max retries exceeded with url: / (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8080): Failed to establish a new connection: [WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée\"))"
+  ]
+}
